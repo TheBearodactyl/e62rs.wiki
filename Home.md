@@ -1,1 +1,1 @@
-woah
+Configuration options: https://github.com/TheBearodactyl/e62rs/wiki/Configuration
