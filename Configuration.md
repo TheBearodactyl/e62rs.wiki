@@ -168,38 +168,122 @@ Forward slashes denote subfolders.
 
 ### Available placeholders:
 
+**Basic Post Information:**
 - `$id` → post ID
 - `$rating` → rating (e.g. `"safe"`, `"questionable"`, `"explicit"`)
-- `$rating_first` → first char of rating
-- `$score` → post score
-- `$fav_count` → number of favorites
-- `$comment_count` → number of comments
+- `$rating_first` → first character of rating (`s`, `q`, `e`)
 - `$md5` → MD5 hash of file
 - `$ext` → file extension
-- `$width` / `$height` / `$size` → file dimensions and size
+
+**Scores & Engagement:**
+- `$score` → total post score
+- `$score_up` → upvote score
+- `$score_down` → downvote score
+- `$fav_count` → number of favorites
+- `$comment_count` → number of comments
+
+**File Metadata:**
+- `$width` / `$height` → file dimensions in pixels
+- `$aspect_ratio` → aspect ratio (width/height)
+- `$orientation` → `"portrait"`, `"landscape"`, or `"square"`
+- `$resolution` → resolution category (`"SD"`, `"HD"`, `"FHD"`, `"QHD"`, `"4K"`, `"8K"`)
+- `$megapixels` → megapixel count (rounded to 1 decimal)
+- `$size` → file size in bytes
+- `$size_mb` → file size in megabytes (rounded to 2 decimals)
+- `$size_kb` → file size in kilobytes (rounded to 2 decimals)
+- `$file_type` → media type (`"image"`, `"video"`, `"flash"`, `"unknown"`)
+
+**Video-Specific:**
+- `$duration` → video duration in seconds (0 if not applicable)
+- `$duration_formatted` → video duration as `MM:SS` or `HH:MM:SS`
+
+**User Information:**
 - `$artist` → first listed artist (or `"unknown"`)
-- `$uploader` / `$uploader_id` → uploader info
+- `$uploader` → uploader username
+- `$uploader_id` → uploader user ID
+- `$approver_id` → approver ID (or `"none"`)
 
-### Date/time placeholders:
+**Tag Counts:**
+- `$tag_count` → total number of tags
+- `$artist_count` → number of artist tags
+- `$tag_count_general` → number of general tags
+- `$tag_count_character` → number of character tags
+- `$tag_count_species` → number of species tags
+- `$tag_count_copyright` → number of copyright tags
 
-- From post creation date: `$year`, `$month`, `$day`, `$hour`, `$minute`, `$second`, `$date`, `$time`, `$datetime`
-- From current time: `$now_year`, `$now_month`, `$now_day`, `$now_hour`, `$now_minute`, `$now_second`, `$now_date`, `$now_time`, `$now_datetime`
+**Pool Information:**
+- `$pool_ids` → comma-separated list of pool IDs
+- `$pool_count` → number of pools the post is in
 
-### Tag placeholders:
+**Relationships:**
+- `$has_children` → `"yes"` if post has children, `"no"` otherwise
+- `$parent_id` → parent post ID (or `"none"`)
 
-- `$tags[N]` → first `N` general tags joined by commas.
-- `$artists[N]` → first `N` artist tags joined by commas.
-- `$characters[N]` → first `N` character tags joined by commas.
-- `$sources[N]` → first `N` sources (domain names).
+**Flags:**
+- `$is_pending` → `"yes"` if pending approval, `"no"` otherwise
+- `$is_flagged` → `"yes"` if flagged, `"no"` otherwise
+- `$is_deleted` → `"yes"` if deleted, `"no"` otherwise
+- `$has_notes` → `"yes"` if has notes, `"no"` otherwise
 
-### Example:
+### Date/Time Placeholders:
 
+**Post Creation Date:**
+- `$year`, `$month`, `$day` → creation date components
+- `$hour`, `$minute`, `$second` → creation time components
+- `$date` → shorthand for `$year-$month-$day`
+- `$time` → shorthand for `$hour-$minute-$second`
+- `$datetime` → shorthand for `$year-$month-$day $hour-$minute-$second`
+- `$timestamp` → Unix timestamp of upload
+
+**Post Update Date:**
+- `$year_updated`, `$month_updated`, `$day_updated` → last update date components
+- `$date_updated` → shorthand for `$year_updated-$month_updated-$day_updated`
+
+**Download Time:**
+- `$now_year`, `$now_month`, `$now_day` → download date components
+- `$now_hour`, `$now_minute`, `$now_second` → download time components
+- `$now_date` → shorthand for `$now_year-$now_month-$now_day`
+- `$now_time` → shorthand for `$now_hour-$now_minute-$now_second`
+- `$now_datetime` → shorthand for `$now_year-$now_month-$now_day $now_hour-$now_minute-$now_second`
+- `$now_timestamp` → Unix timestamp at download time
+
+### Tag Placeholders:
+
+- `$tags[N]` → first `N` general tags joined by commas
+- `$artists[N]` → first `N` artist tags joined by commas
+- `$characters[N]` → first `N` character tags joined by commas
+- `$species[N]` → first `N` species tags joined by commas
+- `$copyright[N]` → first `N` copyright tags joined by commas
+- `$sources[N]` → first `N` sources (domain names)
+
+### Examples:
+
+**Organize by rating and year:**
 ```toml
-output_format = "$id-$artists[1]-$score.$ext"
+output_format = "$rating_first/$year/$artist/$id.$ext"
 ```
+→ `s/2024/artistname/123456.png`
 
-Might produce:
+**Organize by resolution and orientation:**
+```toml
+output_format = "$resolution/$orientation/$id-$score.$ext"
+```
+→ `4K/landscape/123456-42.png`
 
+**Organize by franchise with metadata:**
+```toml
+output_format = "$copyright[1]/$characters[2]/$id-$megapixels MP.$ext"
 ```
-123456-artistname-42.png
+→ `pokemon/pikachu, eevee/123456-2.1 MP.png`
+
+**Organize by media type with tag info:**
+```toml
+output_format = "$file_type/$artist-$tag_count tags-$id.$ext"
 ```
+→ `image/artistname-25 tags-123456.png`
+
+**Complex format with multiple metadata:**
+```toml
+output_format = "$rating/$year-$month/$artists[2]/$id-$score-$resolution.$ext"
+```
+→ `safe/2024-03/artist1, artist2/123456-42-FHD.png`
