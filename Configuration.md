@@ -76,6 +76,8 @@ Configuration is loaded in this order:
 | `auto_clear_progress`   | `bool`  | `true`  | Clear progress bars after completion. |
 | `pagination_size`       | `usize` | `20`    | Posts per page in listings.           |
 | `colored_output`        | `bool`  | `true`  | Enable colored console output.        |
+| `logging`               | `bool`  | `true`  | Enable logging                        |
+| `verbose_output`        | `bool`  | `false` | Enable verbose output                 |
 
 ---
 
