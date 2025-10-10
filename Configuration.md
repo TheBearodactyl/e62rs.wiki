@@ -1,7 +1,7 @@
 Configuration is loaded in this order:
 
-1. Local `e62rs` file (e.g. `e62rs.toml`, `e62rs.yaml`, or `e62rs.json`) – optional.
-2. Global `e62rs` file (e.g. `~/.config/e62rs.toml`, `~/AppData/Roaming/e62rs.yaml`, or `~/Library/Application Support/e926.json`) – optional.
+1. Global `e62rs` file (e.g. `~/.config/e62rs.toml`, `~/AppData/Roaming/e62rs.yaml`, or `~/Library/Application Support/e926.json`) – optional.
+2. Local `e62rs` file (e.g. `e62rs.toml`, `e62rs.yaml`, or `e62rs.json`) – optional.
 3. Environment variables prefixed with `E62RS_`.
 4. Defaults defined in code.
 
@@ -25,6 +25,7 @@ Configuration is loaded in this order:
 | `autoupdate`      | `AutoUpdateCfg`     | see [AutoUpdate Config](#autoupdate-configuration-autoupdatecfg)       | Auto-update settings.                    |
 | `download`        | `DownloadCfg`       | see [Download Config](#download-configuration-downloadcfg)             | Download settings.                       |
 | `explorer`        | `ExplorerCfg`       | see [Explorer Config](#explorer-configuration-explorercfg)             | Downloads explorer settings.             |
+| `gallery`         | `GalleryCfg`        | see [Gallery Config](#gallery-configuration-gallerycfg)                | Media server settings.                   |
 | `blacklist`       | `Vec<String>`       | `["young", "rape", "feral", "bestiality"]`                             | Blacklisted tags to always filter out.   |
 
 ---
@@ -46,12 +47,33 @@ Configuration is loaded in this order:
 
 ## Cache Configuration (`CacheConfig`)
 
-| Key           | Type     | Default    | Description                   |
-| ------------- | -------- | ---------- | ----------------------------- |
-| `enabled`     | `bool`   | `true`     | Enable/disable caching.       |
-| `cache_dir`   | `String` | `".cache"` | Cache directory.              |
-| `ttl_secs`    | `u64`    | `3600`     | Cache time-to-live (seconds). |
-| `max_size_mb` | `u64`    | `500`      | Max cache size in MB.         |
+| Key                     | Type              | Default                                                            | Description                                |
+| ----------------------- | ----------------- | ------------------------------------------------------------------ | ------------------------------------------ |
+| `enabled`               | `bool`            | `true`                                                             | Enable/disable caching.                    |
+| `cache_dir`             | `String`          | `".cache"`                                                         | Cache directory.                           |
+| `ttl_secs`              | `u64`             | `3600`                                                             | Cache time-to-live (seconds).              |
+| `tti_secs`              | `u64`             | `1800`                                                             | Cache time-to-idle (seconds).              |
+| `max_size_mb`           | `u64`             | `500`                                                              | Max cache size in MB.                      |
+| `max_entries`           | `usize`           | `10000`                                                            | Maximum number of entries in memory cache. |
+| `use_lru_policy`        | `bool`            | `false`                                                            | Use LRU eviction policy (false = TinyLFU). |
+| `enable_stats`          | `bool`            | `true`                                                             | Enable cache statistics tracking.          |
+| `cleanup_interval_secs` | `u64`             | `300`                                                              | Auto-cleanup interval in seconds.          |
+| `enable_compression`    | `bool`            | `false`                                                            | Enable compression for cached data.        |
+| `compression_level`     | `u8`              | `6`                                                                | Compression level (1-9).                   |
+| `post_cache`            | `PostCacheConfig` | see [Post Cache Config](#post-cache-configuration-postcacheconfig) | Post-specific caching settings.            |
+
+---
+
+## Post Cache Configuration (`PostCacheConfig`)
+
+| Key                         | Type    | Default    | Description                                    |
+| --------------------------- | ------- | ---------- | ---------------------------------------------- |
+| `enabled`                   | `bool`  | `true`     | Enable post cache.                             |
+| `max_posts`                 | `usize` | `50000000` | Maximum number of posts to cache.              |
+| `enable_wal`                | `bool`  | `true`     | Enable write-ahead logging for crash recovery. |
+| `page_size_kb`              | `usize` | `4`        | Database page size in KB.                      |
+| `auto_compact`              | `bool`  | `true`     | Enable automatic compaction.                   |
+| `compact_threshold_percent` | `u8`    | `25`       | Compaction threshold (% wasted space).         |
 
 ---
 
@@ -62,7 +84,7 @@ Configuration is loaded in this order:
 | `concurrent_downloads` | `usize` | `15`    | Number of concurrent downloads.     |
 | `prefetch_enabled`     | `bool`  | `true`  | Enable prefetching posts.           |
 | `prefetch_batch_size`  | `usize` | `10`    | Number of posts per prefetch batch. |
-| `preload_images`       | `bool`  | `false` | Enable image preloading.            |
+| `preload_images`       | `bool`  | `true`  | Enable image preloading.            |
 | `max_preload_size_mb`  | `u64`   | `100`   | Max preload size (MB).              |
 
 ---
@@ -76,8 +98,8 @@ Configuration is loaded in this order:
 | `auto_clear_progress`   | `bool`  | `true`  | Clear progress bars after completion. |
 | `pagination_size`       | `usize` | `20`    | Posts per page in listings.           |
 | `colored_output`        | `bool`  | `true`  | Enable colored console output.        |
-| `logging`               | `bool`  | `true`  | Enable logging                        |
-| `verbose_output`        | `bool`  | `false` | Enable verbose output                 |
+| `logging`               | `bool`  | `true`  | Enable logging.                       |
+| `verbose_output`        | `bool`  | `false` | Enable verbose output.                |
 
 ---
 
@@ -139,12 +161,11 @@ Configuration is loaded in this order:
 
 ## Download Configuration (`DownloadCfg`)
 
-| Key                  | Type     | Default                                                            | Description                                                                |
-| -------------------- | -------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------- |
-| `download_dir`       | `String` | `"downloads"`                                                      | Directory where posts are saved.                                           |
-| `output_format`      | `String` | `"$artists[3]/$rating/$tags[3] - $id - $date $time - $score.$ext"` | Filename template (see [Filename Formatting](#filename-formatting)).       |
-| `save_metadata`      | `bool`   | `true` (Windows)<br/>`false` (Unix)                                | Save post metadata as alternate data stream (Windows) or JSON file (Unix). |
-| `save_download_data` | `bool`   | `true`                                                             | Save downloaded post data for offline use in auto-reorganizer.             |
+| Key             | Type     | Default                                                            | Description                                                          |
+| --------------- | -------- | ------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| `download_dir`  | `String` | `"downloads"`                                                      | Directory where posts are saved.                                     |
+| `output_format` | `String` | `"$artists[3]/$rating/$tags[3] - $id - $date $time - $score.$ext"` | Filename template (see [Filename Formatting](#filename-formatting)). |
+| `save_metadata` | `bool`   | `true`                                                             | Save post metadata alongside the file.                               |
 
 ---
 
@@ -158,7 +179,21 @@ Configuration is loaded in this order:
 | `default_sort`       | `String` | `"date_newest"` | Default sort order for explorer.                                   |
 | `posts_per_page`     | `usize`  | `20`            | Number of posts to display per page in explorer.                   |
 | `cache_metadata`     | `bool`   | `true`          | Cache scanned metadata in memory for faster subsequent access.     |
-| `auto_display_image` | `bool`   | `false`         | Automatically display image when viewing post details.             |
+| `auto_display_image` | `bool`   | `true`          | Automatically display image when viewing post details.             |
+
+---
+
+## Gallery Configuration (`GalleryCfg`)
+
+| Key                         | Type     | Default       | Description                                                     |
+| --------------------------- | -------- | ------------- | --------------------------------------------------------------- |
+| `enabled`                   | `bool`   | `true`        | Enable the media gallery server.                                |
+| `port`                      | `u16`    | `23794`       | Port to run the gallery server on.                              |
+| `enable_metadata_filtering` | `bool`   | `true`        | Enable metadata-based filtering (requires saved post metadata). |
+| `cache_metadata`            | `bool`   | `true`        | Cache metadata in memory for faster filtering.                  |
+| `auto_open_browser`         | `bool`   | `false`       | Automatically open browser when starting server.                |
+| `load_threads`              | `usize`  | `8`           | Number of threads to use for loading your downloads.            |
+| `theme`                     | `String` | `"rose-pine"` | Color scheme to use for the gallery.                            |
 
 ---
 
@@ -171,6 +206,7 @@ Forward slashes denote subfolders.
 ### Available placeholders:
 
 **Basic Post Information:**
+
 - `$id` → post ID
 - `$rating` → rating (e.g. `"safe"`, `"questionable"`, `"explicit"`)
 - `$rating_first` → first character of rating (`s`, `q`, `e`)
@@ -178,6 +214,7 @@ Forward slashes denote subfolders.
 - `$ext` → file extension
 
 **Scores & Engagement:**
+
 - `$score` → total post score
 - `$score_up` → upvote score
 - `$score_down` → downvote score
@@ -185,6 +222,7 @@ Forward slashes denote subfolders.
 - `$comment_count` → number of comments
 
 **File Metadata:**
+
 - `$width` / `$height` → file dimensions in pixels
 - `$aspect_ratio` → aspect ratio (width/height)
 - `$orientation` → `"portrait"`, `"landscape"`, or `"square"`
@@ -196,16 +234,19 @@ Forward slashes denote subfolders.
 - `$file_type` → media type (`"image"`, `"video"`, `"flash"`, `"unknown"`)
 
 **Video-Specific:**
+
 - `$duration` → video duration in seconds (0 if not applicable)
 - `$duration_formatted` → video duration as `MM:SS` or `HH:MM:SS`
 
 **User Information:**
+
 - `$artist` → first listed artist (or `"unknown"`)
 - `$uploader` → uploader username
 - `$uploader_id` → uploader user ID
 - `$approver_id` → approver ID (or `"none"`)
 
 **Tag Counts:**
+
 - `$tag_count` → total number of tags
 - `$artist_count` → number of artist tags
 - `$tag_count_general` → number of general tags
@@ -214,14 +255,17 @@ Forward slashes denote subfolders.
 - `$tag_count_copyright` → number of copyright tags
 
 **Pool Information:**
+
 - `$pool_ids` → comma-separated list of pool IDs
 - `$pool_count` → number of pools the post is in
 
 **Relationships:**
+
 - `$has_children` → `"yes"` if post has children, `"no"` otherwise
 - `$parent_id` → parent post ID (or `"none"`)
 
 **Flags:**
+
 - `$is_pending` → `"yes"` if pending approval, `"no"` otherwise
 - `$is_flagged` → `"yes"` if flagged, `"no"` otherwise
 - `$is_deleted` → `"yes"` if deleted, `"no"` otherwise
@@ -230,6 +274,7 @@ Forward slashes denote subfolders.
 ### Date/Time Placeholders:
 
 **Post Creation Date:**
+
 - `$year`, `$month`, `$day` → creation date components
 - `$hour`, `$minute`, `$second` → creation time components
 - `$date` → shorthand for `$year-$month-$day`
@@ -238,10 +283,12 @@ Forward slashes denote subfolders.
 - `$timestamp` → Unix timestamp of upload
 
 **Post Update Date:**
+
 - `$year_updated`, `$month_updated`, `$day_updated` → last update date components
 - `$date_updated` → shorthand for `$year_updated-$month_updated-$day_updated`
 
 **Download Time:**
+
 - `$now_year`, `$now_month`, `$now_day` → download date components
 - `$now_hour`, `$now_minute`, `$now_second` → download time components
 - `$now_date` → shorthand for `$now_year-$now_month-$now_day`
@@ -261,31 +308,42 @@ Forward slashes denote subfolders.
 ### Examples:
 
 **Organize by rating and year:**
+
 ```toml
 output_format = "$rating_first/$year/$artist/$id.$ext"
 ```
+
 → `s/2024/artistname/123456.png`
 
 **Organize by resolution and orientation:**
+
 ```toml
 output_format = "$resolution/$orientation/$id-$score.$ext"
 ```
+
 → `4K/landscape/123456-42.png`
 
 **Organize by franchise with metadata:**
+
 ```toml
 output_format = "$copyright[1]/$characters[2]/$id-$megapixels MP.$ext"
 ```
+
 → `pokemon/pikachu, eevee/123456-2.1 MP.png`
 
 **Organize by media type with tag info:**
+
 ```toml
 output_format = "$file_type/$artist-$tag_count tags-$id.$ext"
 ```
+
 → `image/artistname-25 tags-123456.png`
 
 **Complex format with multiple metadata:**
+
 ```toml
 output_format = "$rating/$year-$month/$artists[2]/$id-$score-$resolution.$ext"
 ```
+
 → `safe/2024-03/artist1, artist2/123456-42-FHD.png`
+
