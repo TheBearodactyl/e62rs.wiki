@@ -26,6 +26,7 @@ Configuration is loaded in this order:
 | `download`        | `DownloadCfg`       | see [Download Config](#download-configuration-downloadcfg)             | Download settings.                       |
 | `explorer`        | `ExplorerCfg`       | see [Explorer Config](#explorer-configuration-explorercfg)             | Downloads explorer settings.             |
 | `gallery`         | `GalleryCfg`        | see [Gallery Config](#gallery-configuration-gallerycfg)                | Media server settings.                   |
+| `logging`         | `LoggingCfg`        | see [Logging Config](#logging-configuration-loggingcfg)                | Logging settings|
 | `blacklist`       | `Vec<String>`       | `["young", "rape", "feral", "bestiality"]`                             | Blacklisted tags to always filter out.   |
 
 ---
@@ -40,6 +41,7 @@ Configuration is loaded in this order:
 | `connect_timeout_secs`   | `u64`    | `10`             | Connection establishment timeout.                                           |
 | `max_connections`        | `usize`  | `15`             | Max concurrent connections.                                                 |
 | `http2_prior_knowledge`  | `bool`   | `true`           | Enable HTTP/2 prior knowledge.                                              |
+| `tcp_keepalive_secs`     | `u64`    | `60`             | TCP keep-alive seconds.                                                     |
 | `tcp_keepalive`          | `bool`   | `true`           | Enable TCP keep-alive.                                                      |
 | `user_agent`             | `String` | _auto-generated_ | User-Agent string in format: `<project>/<version> (by <username> on e621)`. |
 
@@ -98,8 +100,6 @@ Configuration is loaded in this order:
 | `auto_clear_progress`   | `bool`  | `true`  | Clear progress bars after completion. |
 | `pagination_size`       | `usize` | `20`    | Posts per page in listings.           |
 | `colored_output`        | `bool`  | `true`  | Enable colored console output.        |
-| `logging`               | `bool`  | `true`  | Enable logging.                       |
-| `verbose_output`        | `bool`  | `false` | Enable verbose output.                |
 
 ---
 
@@ -143,10 +143,11 @@ Configuration is loaded in this order:
 
 ## Login Configuration (`LoginCfg`)
 
-| Key        | Type     | Default | Description    |
-| ---------- | -------- | ------- | -------------- |
-| `username` | `String` | `""`    | Your username. |
-| `api_key`  | `String` | `""`    | Your API key.  |
+| Key        | Type     | Default | Description       |
+| ---------- | -------- | ------- | ----------------- |
+| `login`    | `bool`   | `true`  | Whether to login. |
+| `username` | `String` | `""`    | Your username.    |
+| `api_key`  | `String` | `""`    | Your API key.     |
 
 ---
 
@@ -171,15 +172,16 @@ Configuration is loaded in this order:
 
 ## Explorer Configuration (`ExplorerCfg`)
 
-| Key                  | Type     | Default         | Description                                                        |
-| -------------------- | -------- | --------------- | ------------------------------------------------------------------ |
-| `recursive_scan`     | `bool`   | `true`          | Enable recursive directory scanning.                               |
-| `show_scan_progress` | `bool`   | `true`          | Show scanning progress for directories with many files.            |
-| `progress_threshold` | `usize`  | `100`           | Minimum number of files before showing progress (0 = always show). |
-| `default_sort`       | `String` | `"date_newest"` | Default sort order for explorer.                                   |
-| `posts_per_page`     | `usize`  | `20`            | Number of posts to display per page in explorer.                   |
-| `cache_metadata`     | `bool`   | `true`          | Cache scanned metadata in memory for faster subsequent access.     |
-| `auto_display_image` | `bool`   | `true`          | Automatically display image when viewing post details.             |
+| Key                   | Type     | Default         | Description                                                        |
+| --------------------- | -------- | --------------- | ------------------------------------------------------------------ |
+| `recursive_scan`      | `bool`   | `true`          | Enable recursive directory scanning.                               |
+| `show_scan_progress`  | `bool`   | `true`          | Show scanning progress for directories with many files.            |
+| `progress_threshold`  | `usize`  | `100`           | Minimum number of files before showing progress (0 = always show). |
+| `default_sort`        | `String` | `"date_newest"` | Default sort order for explorer.                                   |
+| `posts_per_page`      | `usize`  | `20`            | Number of posts to display per page in explorer.                   |
+| `cache_metadata`      | `bool`   | `true`          | Cache scanned metadata in memory for faster subsequent access.     |
+| `auto_display_image`  | `bool`   | `true`          | Automatically display image when viewing post details.             |
+| `slideshow_wait_secs` | `u64`    | `5`             | The amount of time between images when playing a slideshow.        |
 
 ---
 
@@ -194,6 +196,19 @@ Configuration is loaded in this order:
 | `auto_open_browser`         | `bool`   | `false`       | Automatically open browser when starting server.                |
 | `load_threads`              | `usize`  | `8`           | Number of threads to use for loading your downloads.            |
 | `theme`                     | `String` | `"rose-pine"` | Color scheme to use for the gallery.                            |
+
+---
+
+# Logging Configuration (`LoggingCfg`)
+
+| Key              | Type      | Default      | Description                                         |
+| ---------------- | --------- | ------------ | --------------------------------------------------- |
+| `enable`         | `bool`    | `true`       | Whether to enable logging.                          |
+| `level`          | `String`  | `"info"`     | The max level to log at.                            |
+| `log_format`     | `String`  | `"Pretty"`   | The format to use for logging.                      |
+| `ansi`           | `bool`    | `true`       | Whether to enable ANSI for things like colors.      |
+| `event_targets`  | `bool`    | `false`      | Whether to display event targets on log messages.   |
+| `line_numbers`   | `bool`    | `false`      | Whether to denote line numbers on log messages.     |
 
 ---
 
