@@ -1,7 +1,7 @@
 Configuration is loaded in this order:
 
-1. Global `e62rs` file (e.g. `~/.config/e62rs.toml`, `~/AppData/Roaming/e62rs.yaml`, or `~/Library/Application Support/e926.json`) – optional.
-2. Local `e62rs` file (e.g. `e62rs.toml`, `e62rs.yaml`, or `e62rs.json`) – optional.
+1. Global `e62rs` file (e.g. `~/.config/e62rs.toml`, `~/AppData/Roaming/e62rs.yaml`, or `~/Library/Application Support/e926.json`) — optional.
+2. Local `e62rs` file (e.g. `e62rs.toml`, `e62rs.yaml`, or `e62rs.json`) — optional.
 3. Environment variables prefixed with `E62RS_`.
 4. Defaults defined in code.
 
@@ -26,7 +26,7 @@ Configuration is loaded in this order:
 | `download`        | `DownloadCfg`       | see [Download Config](#download-configuration-downloadcfg)             | Download settings.                       |
 | `explorer`        | `ExplorerCfg`       | see [Explorer Config](#explorer-configuration-explorercfg)             | Downloads explorer settings.             |
 | `gallery`         | `GalleryCfg`        | see [Gallery Config](#gallery-configuration-gallerycfg)                | Media server settings.                   |
-| `logging`         | `LoggingCfg`        | see [Logging Config](#logging-configuration-loggingcfg)                | Logging settings|
+| `logging`         | `LoggingCfg`        | see [Logging Config](#logging-configuration-loggingcfg)                | Logging settings                         |
 | `blacklist`       | `Vec<String>`       | `["young", "rape", "feral", "bestiality"]`                             | Blacklisted tags to always filter out.   |
 
 ---
@@ -201,24 +201,24 @@ Configuration is loaded in this order:
 
 # Logging Configuration (`LoggingCfg`)
 
-| Key              | Type      | Default      | Description                                         |
-| ---------------- | --------- | ------------ | --------------------------------------------------- |
-| `enable`         | `bool`    | `true`       | Whether to enable logging.                          |
-| `level`          | `String`  | `"info"`     | The max level to log at.                            |
-| `log_format`     | `String`  | `"Pretty"`   | The format to use for logging.                      |
-| `ansi`           | `bool`    | `true`       | Whether to enable ANSI for things like colors.      |
-| `event_targets`  | `bool`    | `false`      | Whether to display event targets on log messages.   |
-| `line_numbers`   | `bool`    | `false`      | Whether to denote line numbers on log messages.     |
+| Key             | Type     | Default    | Description                                       |
+| --------------- | -------- | ---------- | ------------------------------------------------- |
+| `enable`        | `bool`   | `true`     | Whether to enable logging.                        |
+| `level`         | `String` | `"info"`   | The max level to log at.                          |
+| `log_format`    | `String` | `"Pretty"` | The format to use for logging.                    |
+| `ansi`          | `bool`   | `true`     | Whether to enable ANSI for things like colors.    |
+| `event_targets` | `bool`   | `false`    | Whether to display event targets on log messages. |
+| `line_numbers`  | `bool`   | `false`    | Whether to denote line numbers on log messages.   |
 
 ---
 
 ## Filename Formatting
 
-The `output_format` setting controls how filenames are generated when saving posts.
+The `output_format` setting controls how filenames are generated when saving posts. Forward slashes denote subfolders.
 
-Forward slashes denote subfolders.
+### Simple Placeholders
 
-### Available placeholders:
+These placeholders insert a single value:
 
 **Basic Post Information:**
 
@@ -286,7 +286,7 @@ Forward slashes denote subfolders.
 - `$is_deleted` → `"yes"` if deleted, `"no"` otherwise
 - `$has_notes` → `"yes"` if has notes, `"no"` otherwise
 
-### Date/Time Placeholders:
+### Date/Time Placeholders
 
 **Post Creation Date:**
 
@@ -311,16 +311,51 @@ Forward slashes denote subfolders.
 - `$now_datetime` → shorthand for `$now_year-$now_month-$now_day $now_hour-$now_minute-$now_second`
 - `$now_timestamp` → Unix timestamp at download time
 
-### Tag Placeholders:
+### Indexed Placeholders
 
-- `$tags[N]` → first `N` general tags joined by commas
-- `$artists[N]` → first `N` artist tags joined by commas
-- `$characters[N]` → first `N` character tags joined by commas
-- `$species[N]` → first `N` species tags joined by commas
-- `$copyright[N]` → first `N` copyright tags joined by commas
-- `$sources[N]` → first `N` sources (domain names)
+These placeholders allow you to extract multiple items from lists. They support several range syntaxes:
 
-### Examples:
+**Syntax:**
+
+- `$key[N]` → first N items (e.g., `$tags[5]`)
+- `$key[L..R]` → items from index L to R (exclusive) (e.g., `$tags[2..5]`)
+- `$key[N..]` → all items from index N onwards (e.g., `$artists[1..]`)
+- `$key[..N]` → items from start to index N (exclusive) (e.g., `$sources[..3]`)
+
+**Available indexed placeholders:**
+
+- `$tags[...]` → general tags, joined by commas
+- `$artists[...]` → artist tags, joined by commas
+- `$characters[...]` → character tags, joined by commas
+- `$species[...]` → species tags, joined by commas
+- `$copyright[...]` → copyright tags, joined by commas
+- `$sources[...]` → source domains, joined by commas
+
+**Examples:**
+
+```toml
+# First 3 tags
+output_format = "$tags[3] - $id.$ext"
+# → "anthro, digital_media, solo - 123456.png"
+
+# Tags 2 through 5
+output_format = "$tags[2..5] - $id.$ext"
+# → "fur, blue_eyes, sitting - 123456.png"
+
+# All artists except the first
+output_format = "$artists[1..]/$id.$ext"
+# → "collaborator1, collaborator2/123456.png"
+
+# First 2 sources
+output_format = "$sources[..2] - $id.$ext"
+# → "twitter.com, deviantart.com - 123456.png"
+
+# Organize by primary artist, include other artists in filename
+output_format = "$artists[..1]/$artists[1..] - $id.$ext"
+# → "primary_artist/collab1, collab2 - 123456.png"
+```
+
+### Complete Examples
 
 **Organize by rating and year:**
 
@@ -338,27 +373,34 @@ output_format = "$resolution/$orientation/$id-$score.$ext"
 
 → `4K/landscape/123456-42.png`
 
-**Organize by franchise with metadata:**
+**Organize by franchise with character range:**
 
 ```toml
-output_format = "$copyright[1]/$characters[2]/$id-$megapixels MP.$ext"
+output_format = "$copyright[1]/$characters[..2]/$id-$megapixels MP.$ext"
 ```
 
 → `pokemon/pikachu, eevee/123456-2.1 MP.png`
 
-**Organize by media type with tag info:**
+**Organize by primary artist with collaborators:**
 
 ```toml
-output_format = "$file_type/$artist-$tag_count tags-$id.$ext"
+output_format = "$artists[..1]/$tags[3] - $artists[1..] - $id.$ext"
 ```
 
-→ `image/artistname-25 tags-123456.png`
+→ `main_artist/anthro, digital, solo - collab1, collab2 - 123456.png`
 
-**Complex format with multiple metadata:**
+**Organize by media type with selective tags:**
 
 ```toml
-output_format = "$rating/$year-$month/$artists[2]/$id-$score-$resolution.$ext"
+output_format = "$file_type/$artist-$tags[2..5]-$id.$ext"
 ```
 
-→ `safe/2024-03/artist1, artist2/123456-42-FHD.png`
+→ `image/artistname-tag3, tag4, tag5-123456.png`
 
+**Complex format with multiple metadata and ranges:**
+
+```toml
+output_format = "$rating/$year-$month/$artists[..2]/$tags[..3] - $id-$score-$resolution.$ext"
+```
+
+→ `explicit/2024-03/artist1, artist2/tag1, tag2, tag3 - 123456-42-FHD.png`
